@@ -8,7 +8,7 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
       name: 'wheel',
       members: ['root'],
       provider: provider,
-      exclusive: :false
+      exclusive: :false,
     )
   end
 
@@ -20,7 +20,7 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
 
     admin_group_xml = File.read('spec/fixtures/dscl_group_read_multi.plist')
     it 'has the correct members' do
-      expect(described_class.parse_plist(admin_group_xml)['dsAttrTypeStandard:GroupMembership']).to eq(%w[root zach])
+      expect(described_class.parse_plist(admin_group_xml)['dsAttrTypeStandard:GroupMembership']).to eq(['root', 'zach'])
     end
   end
 
@@ -30,14 +30,14 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
     #   expect(described_class.parse_plist(wheel_group_xml)['dsAttrTypeStandard:GroupMembership']).to eq(['root'])
     # end
     wheel_group_xml = File.read('spec/fixtures/dscl_group_read_single.plist')
-    before do
+    before(:each) do
       allow(resource.provider).to receive(:execute).with(
         [
           '/usr/bin/dscl',
           '-plist',
           '.',
           '-read',
-          '/Groups/wheel'
+          '/Groups/wheel',
         ], failonfail: false, combine: true
       ) { wheel_group_xml }
     end
@@ -50,8 +50,8 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
 
   context '#members=' do
     it 'makes the call to add missing members' do
-      allow(provider).to receive(:members) { %w[root zach] } # rubocop:disable RSpec/ReturnFromStub
-      resource[:members] = %w[zach root florian]
+      allow(provider).to receive(:members) { ['root', 'zach'] }
+      resource[:members] = ['zach', 'root', 'florian']
       allow(provider).to receive(:execute).with(
         [
           '/usr/bin/dscl',
@@ -59,18 +59,18 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
           '-append',
           '/Groups/wheel',
           'GroupMembership',
-          'florian'
+          'florian',
         ],
-        failonfail: false
+        failonfail: false,
       )
-      provider.members = %w[zach root florian]
+      provider.members = ['zach', 'root', 'florian']
       expect(provider).to have_received(:execute)
     end
 
     context 'with exclusive' do
       it 'makes the call to remove extra members' do
-        allow(provider).to receive(:members) { %w[root zach florian] } # rubocop:disable RSpec/ReturnFromStub
-        resource[:members] = %w[zach root]
+        allow(provider).to receive(:members) { ['root', 'zach', 'florian'] }
+        resource[:members] = ['zach', 'root']
         resource[:exclusive] = :true
         allow(provider).to receive(:execute).with(
           [
@@ -79,11 +79,11 @@ describe Puppet::Type.type(:groupmembership).provider(:dscl) do
             '-delete',
             '/Groups/wheel',
             'GroupMembership',
-            'florian'
+            'florian',
           ],
-          failonfail: false
+          failonfail: false,
         )
-        provider.members = %w[zach root]
+        provider.members = ['zach', 'root']
         expect(provider).to have_received(:execute)
       end
     end

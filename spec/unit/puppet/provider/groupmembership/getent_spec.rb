@@ -12,11 +12,11 @@ describe provider_class do
           name: 'wheel',
           provider: 'getent',
           members: ['root'],
-          exclusive: :false
+          exclusive: :false,
         )
       end
 
-      before do
+      before(:each) do
         allow(resource.provider).to receive(:getent_group) { info }
       end
 
@@ -32,16 +32,16 @@ describe provider_class do
           name: 'wheel',
           provider: 'getent',
           members: ['root'],
-          exclusive: :false
+          exclusive: :false,
         )
       end
 
-      before do
+      before(:each) do
         allow(resource.provider).to receive(:getent_group) { info }
       end
 
       it 'returns the members' do
-        expect(resource.provider.members).to eq(%w[root foo bar].sort)
+        expect(resource.provider.members).to eq(['root', 'foo', 'bar'].sort)
       end
     end
   end

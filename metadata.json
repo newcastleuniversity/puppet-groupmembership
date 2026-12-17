@@ -7,6 +7,9 @@
   "source": "https://github.com/voxpupuli/puppet-groupmembership.git",
   "project_page": "https://github.com/voxpupuli/puppet-groupmembership",
   "issues_url": "https://github.com/voxpupuli/puppet-groupmembership/issues",
+  "dependencies": [
+
+  ],
   "operatingsystem_support": [
     {
       "operatingsystem": "FreeBSD",
@@ -51,7 +54,7 @@
     }
   ],
   "description": "A module to manage group membership",
-  "dependencies": [
-
-  ]
+  "pdk-version": "3.4.0",
+  "template-url": "pdk-default#3.4.0",
+  "template-ref": "tags/3.4.0-0-gd3cc13f"
 }

@@ -1,6 +1,8 @@
 Puppet::Type.newtype(:groupmembership) do
   @doc = "Manage a POSIX group's members"
 
+  require 'puppet/parameter/boolean'
+
   autorequire(:group) do
     self[:name]
   end
@@ -9,11 +11,10 @@ Puppet::Type.newtype(:groupmembership) do
     self[:members]
   end
 
-  newparam :name, namevar: true
+  newparam(:name, namevar: true)
 
-  newparam(:exclusive) do
+  newparam(:exclusive, boolean: true, parent: Puppet::Parameter::Boolean) do
     defaultto :false
-    newvalues(:true, :false)
   end
 
   newproperty(:members, array_matching: :all) do

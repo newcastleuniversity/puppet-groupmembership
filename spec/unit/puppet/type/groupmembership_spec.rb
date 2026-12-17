@@ -1,13 +1,28 @@
 require 'spec_helper'
+require 'puppet'
 
-type_class = Puppet::Type.type(:groupmembership)
+describe Puppet::Type.type(:groupmembership) do
+  context 'no optional params' do
+    let(:resource) do
+      Puppet::Type.type(:groupmembership).new(
+        name: 'wheel',
+        members: ['root'],
+      )
+    end
 
-describe type_class do
-  context 'parameters' do
-    rec = type_class.new(name: 'wheel', members: ['root']).parameters
-    subject { rec }
+    it { expect(resource[:exclusive]).to be false }
+    it { expect(resource[:members]).to eq ['root'] }
+  end
+  context 'exclusive is true' do
+    let(:resource) do
+      Puppet::Type.type(:groupmembership).new(
+        name: 'wheel',
+        members: ['root'],
+        exclusive: true,
+      )
+    end
 
-    it { is_expected.to have_key(:exclusive) }
-    it { is_expected.to have_key(:members) }
+    it { expect(resource[:exclusive]).to be true }
+    it { expect(resource[:members]).to eq ['root'] }
   end
 end

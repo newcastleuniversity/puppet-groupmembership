@@ -13,15 +13,15 @@ Puppet::Type.type(:groupmembership).provide(:openbsd, parent: :getent) do
     replacement = [grouplist_prefix, member_list].join(':')
     Puppet.debug("Setting membership on #{resource[:name]} to #{member_list}")
 
-    if resource[:exclusive] == :true
+    if resource[:exclusive]
       execute(
         [
           '/usr/bin/sed',
           '-i.new',
           '-e',
           "s/#{resource[:name]}.*/#{replacement}/",
-          '/etc/group'
-        ]
+          '/etc/group',
+        ],
       )
     else
       current_members = members
@@ -32,9 +32,9 @@ Puppet::Type.type(:groupmembership).provide(:openbsd, parent: :getent) do
             '/usr/sbin/usermod',
             '-G',
             resource[:name],
-            member
+            member,
           ],
-          failonfail: false
+          failonfail: false,
         )
       end
     end

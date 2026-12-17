@@ -5,7 +5,7 @@ describe Puppet::Type.type(:groupmembership).provider(:pw) do
     Puppet::Type.type(:groupmembership).new(
       name: 'wheel',
       members: ['root'],
-      provider: provider
+      provider: provider,
     )
   end
 
@@ -13,12 +13,12 @@ describe Puppet::Type.type(:groupmembership).provider(:pw) do
 
   context '#members=' do
     it 'makes the call to add missing users' do
-      resource[:members] = %w[zach root florian]
+      resource[:members] = ['zach', 'root', 'florian']
       allow(resource.provider).to receive(:execute).with(
         [
           '/usr/bin/getent',
           'group',
-          'wheel'
+          'wheel',
         ], failonfail: false, combine: true
       ) { 'wheel:*:0:root,zach' }
 
@@ -29,18 +29,18 @@ describe Puppet::Type.type(:groupmembership).provider(:pw) do
           'mod',
           'wheel',
           '-m',
-          'florian,root,zach'
+          'florian,root,zach',
         ], failonfail: false
       )
 
-      resource.provider.members = %w[zach root florian]
+      resource.provider.members = ['zach', 'root', 'florian']
     end
 
     it 'executes the correct sed when exclusive is set' do
-      resource[:members] = %w[zach root]
+      resource[:members] = ['zach', 'root']
       resource[:exclusive] = true
 
-      allow(provider).to receive(:getent_group) { 'wheel:*:0:root,zach' } # rubocop:disable RSpec/ReturnFromStub
+      allow(provider).to receive(:getent_group) { 'wheel:*:0:root,zach' }
       allow(resource.provider).to receive(:execute).with(
         [
           '/usr/sbin/pw',
@@ -48,10 +48,10 @@ describe Puppet::Type.type(:groupmembership).provider(:pw) do
           'mod',
           'wheel',
           '-M',
-          'root,zach'
+          'root,zach',
         ], failonfail: false
       )
-      provider.members = %w[zach root]
+      provider.members = ['zach', 'root']
     end
   end
 end
